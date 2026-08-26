@@ -1417,26 +1417,30 @@ def _collect_image_dataset_descriptors(
         manifest.init_index()
 
     images: list[models.Image] = []
+    if manifest:
+        manifest_by_name = {
+            f"{entry['name']}{entry['extension']}": entry for _, entry in manifest
+        }
+    else:
+        manifest_by_name = {}
+
     for frame_id in extractor.frame_range:
         image_path = extractor.get_path(frame_id).relative_to(upload_dir).as_posix()
         image_size = None
 
         if manifest:
-            image_info = manifest[frame_id]
-
-            # check mapping
-            manifest_image_path = f"{image_info['name']}{image_info['extension']}"
-            if image_path != manifest_image_path and not image_path.endswith(
-                "/" + manifest_image_path
-            ):
-                raise ValidationError("Incorrect file mapping to manifest content")
+            image_info = manifest_by_name.get(image_path) or manifest_by_name.get(
+                image_path.rsplit("/", 1)[-1]
+            )
+            if image_info is None:
+                raise ValidationError(f"File '{image_path}' was not found in the manifest")
 
             if image_info.get("width") is not None and image_info.get("height") is not None:
                 image_size = (image_info["width"], image_info["height"])
             elif is_data_in_cloud:
                 raise ValidationError(
                     "Can't find image '{}' width or height info in the manifest".format(
-                        manifest_image_path
+                        image_path
                     )
                 )
 

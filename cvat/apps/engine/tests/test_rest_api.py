@@ -5098,8 +5098,6 @@ class TaskDataAPITestCase(ApiTestBase):
                     self.ChunkType.IMAGESET,
                     image_sizes,
                     expected_uploaded_data_location=StorageChoice.SHARE,
-                    expected_task_creation_status_state="Failed",
-                    expected_task_creation_status_reason="Incorrect file mapping to manifest content",
                 )
 
     def _test_api_v2_tasks_id_data_create_can_use_server_images_with_predefined_sorting(self, user):
